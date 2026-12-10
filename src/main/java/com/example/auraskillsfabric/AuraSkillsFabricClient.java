@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public class AuraSkillsFabricClient implements ClientModInitializer {
     private static KeyMapping openSkillsKey;
@@ -19,8 +18,8 @@ public class AuraSkillsFabricClient implements ClientModInitializer {
         );
         openSkillsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.auraskillsfabric.open_skills",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_K,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_K,
                 cat
         ));
 

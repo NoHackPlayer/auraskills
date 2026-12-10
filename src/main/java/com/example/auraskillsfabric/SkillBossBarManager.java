@@ -62,7 +62,7 @@ public final class SkillBossBarManager {
         UUID uuid = player.getUUID();
         PLAYER_BARS.compute(uuid, (k, existing) -> {
             if (existing == null) {
-                ServerBossEvent bar = new ServerBossEvent(title, barColor, BossEvent.BossBarOverlay.PROGRESS);
+                ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), title, barColor, BossEvent.BossBarOverlay.PROGRESS);
                 bar.setProgress(progress);
                 bar.addPlayer(player);
                 return new BarHolder(bar, DISPLAY_TICKS);
@@ -88,7 +88,7 @@ public final class SkillBossBarManager {
         UUID uuid = player.getUUID();
         PLAYER_BARS.compute(uuid, (k, existing) -> {
             if (existing == null) {
-                ServerBossEvent bar = new ServerBossEvent(title, BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_10);
+                ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), title, BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_10);
                 bar.setProgress(1.0F);
                 bar.addPlayer(player);
                 return new BarHolder(bar, DISPLAY_TICKS + 40);

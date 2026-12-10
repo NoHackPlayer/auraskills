@@ -113,8 +113,13 @@ public final class SkillsManager {
 
     private static void giveOrDropItem(ServerPlayer player, ItemStack stack) {
         if (player == null || stack == null || stack.isEmpty()) return;
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+        ItemStack copy = stack.copy();
+        if (!player.getInventory().add(copy) && !copy.isEmpty()) {
+            net.minecraft.world.entity.item.ItemEntity dropEntity = new net.minecraft.world.entity.item.ItemEntity(
+                    player.level(), player.getX(), player.getY() + 0.5, player.getZ(), copy
+            );
+            dropEntity.setPickUpDelay(0);
+            player.level().addFreshEntity(dropEntity);
         }
     }
 
