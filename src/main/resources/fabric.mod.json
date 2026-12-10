@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "auraskillsfabric",
+  "version": "${version}",
+  "name": "AuraSkills Fabric",
+  "description": "Native Minecraft 26.3 Fabric RPG Skills mod with BossBar XP progress, detailed level-up stat notifications, 12 skills including Gambling (+0.1%/Lv loss shield), 9 RPG stats, mana abilities, and Coin integration.",
+  "authors": [
+    "NoHackPlayer"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.auraskillsfabric.AuraSkillsFabricMod"
+    ],
+    "client": [
+      "com.example.auraskillsfabric.AuraSkillsFabricClient"
+    ]
+  },
+  "mixins": [
+    "auraskillsfabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "randomoredrop": "*",
+    "grandcasino": "*"
+  }
+}
