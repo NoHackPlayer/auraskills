@@ -5,7 +5,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.UUID;
@@ -21,8 +20,8 @@ public abstract class ModEconomyGamblingMixin {
         }
     }
 
-    @Inject(method = "addCents", at = @At("TAIL"), require = 0)
-    private static void auraskills$onAddCents(UUID uuid, long deltaCents, CallbackInfo ci) {
+    @Inject(method = "addCents", at = @At("RETURN"), require = 0)
+    private static void auraskills$onAddCents(UUID uuid, long deltaCents, CallbackInfoReturnable<Long> cir) {
         if (deltaCents > 0L) {
             GamblingSkillTracker.onCoinsWon(uuid, deltaCents);
         }
