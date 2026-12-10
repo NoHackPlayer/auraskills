@@ -142,7 +142,8 @@ public final class SkillsEvents {
                     }
 
                     if (sp.isSprinting() && !sp.isCreative() && !sp.isSpectator()) {
-                        SkillsManager.grantXp(sp, SkillType.AGILITY, 0.45);
+                        // 持續走動／衝刺獲得敏捷經驗時靜默累積，不彈出頂部 Boss Bar 干擾視線（升級時仍會通知）
+                        SkillsManager.grantXp(sp, SkillType.AGILITY, 0.45, false);
                     }
 
                     int fishNow = sp.getStats().getValue(Stats.CUSTOM.get(Stats.FISH_CAUGHT));
@@ -286,6 +287,42 @@ public final class SkillsEvents {
             }
         } finally {
             IN_TREE_FELL.remove();
+        }
+    }
+
+    /**
+     * 供 Chopt 連鎖砍樹模組相容掛鉤呼叫：每次 Chopt 砍倒或削減樹幹方塊時，
+     * 依實際破壞的原木數量發放伐木經驗、幸運雙倍掉落加成，並配合連鎖伐木主動技加速砍倒整棵樹。
+     */
+    public static void onChoptLogsFelled(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, int count) {
+        if (level == null || player == null || count <= 0) return;
+        if (player.isCreative() || player.isSpectator()) return;
+
+        SkillsManager.grantXp(player, SkillType.FORAGING, 4.0 * count);
+
+        if (state != null) {
+            double chance = SkillsManager.get(player.getUUID()).getLuckDoubleDropChance();
+            if (chance > 0.0) {
+                int bonusCount = 0;
+                for (int i = 0; i < count; i++) {
+                    if (RNG.nextDouble() < chance) {
+                        bonusCount++;
+                    }
+                }
+                if (bonusCount > 0) {
+                    List<ItemStack> drops = Block.getDrops(state, level, pos, null, player, player.getMainHandItem());
+                    if (!drops.isEmpty()) {
+                        ItemStack bonus = drops.get(0).copy();
+                        bonus.setCount(bonusCount);
+                        Block.popResource(level, pos, bonus);
+                    }
+                }
+            }
+        }
+
+        PlayerSkillData data = SkillsManager.get(player.getUUID());
+        if (!IN_TREE_FELL.get() && System.currentTimeMillis() < data.treecapitatorUntilMs && pos != null) {
+            fellConnectedLogs(level, player, pos);
         }
     }
 }

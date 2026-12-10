@@ -133,6 +133,10 @@ public final class SkillsManager {
     }
 
     public static void grantXp(ServerPlayer player, SkillType type, double baseXp) {
+        grantXp(player, type, baseXp, true);
+    }
+
+    public static void grantXp(ServerPlayer player, SkillType type, double baseXp, boolean showBossBar) {
         if (player == null || type == null || baseXp <= 0.0) return;
         if (player.isCreative() || player.isSpectator()) return;
 
@@ -187,7 +191,7 @@ public final class SkillsManager {
 
             sendDetailedLevelUpChat(player, type, curLv, newLv, data, paidCoins ? coinReward : 0L, milestoneLines);
             SkillBossBarManager.showLevelUpBanner(player, type, newLv);
-        } else {
+        } else if (showBossBar) {
             double reqNext = PlayerSkillData.xpForNextLevel(type, newLv);
             SkillBossBarManager.showXpProgress(player, type, newLv, curXp, reqNext, gained);
         }
