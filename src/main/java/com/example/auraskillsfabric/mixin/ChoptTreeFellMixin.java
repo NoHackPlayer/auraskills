@@ -53,34 +53,27 @@ public abstract class ChoptTreeFellMixin {
         AURASKILLS$CHOPT_LAST_LOG_STATE.set(null);
 
         if (extraBroken > 0 && level instanceof ServerLevel sl && player instanceof ServerPlayer sp) {
-            // Note: the 1st broken log already triggers PlayerBlockBreakEvents.AFTER (4.0 XP),
-            // so award extraBroken logs here so every single felled log in Chopt gives full XP & luck drops!
             SkillsEvents.onChoptLogsFelled(sl, sp, pos, logState, extraBroken);
         }
     }
 
-    @Inject(method = "fellSomeLogs", at = @At("RETURN"), require = 0)
-    private static void auraskills$onFellSomeLogsReturn(
-            Level level,
-            Player player,
-            Object session,
-            int count,
-            CallbackInfoReturnable<Integer> cir
-    ) {
+    @Inject(
+            method = "fellSomeLogs(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lmod/chopt/TreeChopper$Session;I)I",
+            at = @At("RETURN"),
+            require = 0
+    )
+    private static void auraskills$onFellSomeLogsReturn(CallbackInfoReturnable<Integer> cir) {
         if (cir != null && cir.getReturnValueI() > 0) {
             AURASKILLS$CHOPT_BROKEN_IN_CALL.set(AURASKILLS$CHOPT_BROKEN_IN_CALL.get() + cir.getReturnValueI());
         }
     }
 
-    @Inject(method = "chopRemainingWithDurability", at = @At("RETURN"), require = 0)
-    private static void auraskills$onChopRemainingReturn(
-            Level level,
-            Player player,
-            Object session,
-            BlockPos pos,
-            Object toolStack,
-            CallbackInfoReturnable<Integer> cir
-    ) {
+    @Inject(
+            method = "chopRemainingWithDurability(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lmod/chopt/TreeChopper$Session;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)I",
+            at = @At("RETURN"),
+            require = 0
+    )
+    private static void auraskills$onChopRemainingReturn(CallbackInfoReturnable<Integer> cir) {
         if (cir != null && cir.getReturnValueI() > 0) {
             AURASKILLS$CHOPT_BROKEN_IN_CALL.set(AURASKILLS$CHOPT_BROKEN_IN_CALL.get() + cir.getReturnValueI());
         }
