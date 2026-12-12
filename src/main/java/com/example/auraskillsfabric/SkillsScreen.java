@@ -72,15 +72,24 @@ public class SkillsScreen extends Screen {
     }
 
     private void drawTab(GuiGraphicsExtractor g, int x, int y, int w, int h, Component label, boolean active, int bgIdle, int bgAct) {
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF090C11);
         g.fill(x, y, x + w, y + h, active ? bgAct : bgIdle);
-        drawBorder(g, x, y, w, h, active ? 0xFF38BDF8 : 0xFF263345);
+        g.fill(x, y, x + w, y + 1, active ? 0xFF60A5FA : 0xFF3A4659);
+        g.fill(x, y, x + 1, y + h, active ? 0xFF4B83C3 : 0xFF2E3848);
+        g.fill(x, y + h - 1, x + w, y + h, active ? 0xFF38BDF8 : 0xFF10141D);
+        g.fill(x + w - 1, y, x + w, y + h, 0xFF10141D);
         g.centeredText(this.font, label, x + w / 2, y + 5, active ? 0xFFFFFFFF : 0xFF94A3B8);
     }
 
     private void drawButtonVisual(GuiGraphicsExtractor g, int x, int y, int w, int h, Component label, int bg, int bgHover, int border, int textCol, int mx, int my) {
         boolean hov = mx >= x && mx <= x + w && my >= y && my <= y + h;
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF090C11);
         g.fill(x, y, x + w, y + h, hov ? bgHover : bg);
-        drawBorder(g, x, y, w, h, hov ? 0xFFFFFFFF : border);
+        // Classic Minecraft 3D button bevel
+        g.fill(x, y, x + w, y + 1, hov ? 0x88FFFFFF : 0x44FFFFFF);
+        g.fill(x, y, x + 1, y + h, hov ? 0x55FFFFFF : 0x2AFFFFFF);
+        g.fill(x, y + h - 1, x + w, y + h, 0x66000000);
+        g.fill(x + w - 1, y, x + w, y + h, 0x66000000);
         g.centeredText(this.font, label, x + w / 2, y + (h - 8) / 2, textCol);
     }
 
