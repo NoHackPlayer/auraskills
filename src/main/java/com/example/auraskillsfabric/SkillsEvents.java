@@ -112,11 +112,11 @@ public final class SkillsEvents {
                         SkillsManager.grantXp(sp, SkillType.ALCHEMY, 6.0);
                     } else if (sp.isShiftKeyDown()) {
                         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-                        if (path.endsWith("_pickaxe")) {
+                        if (path.endsWith("_pickaxe") || path.endsWith("_drill")) {
                             SkillsManager.activateAbility(sp, "speed_mine");
-                        } else if (path.endsWith("_axe")) {
+                        } else if (path.endsWith("_axe") || path.endsWith("_chainsaw")) {
                             SkillsManager.activateAbility(sp, "treecapitator");
-                        } else if (path.endsWith("_sword")) {
+                        } else if (path.endsWith("_sword") || path.equals("nanosaber")) {
                             SkillsManager.activateAbility(sp, "lightning_blade");
                         } else if (stack.is(Items.SHIELD)) {
                             SkillsManager.activateAbility(sp, "absorption");
@@ -213,9 +213,14 @@ public final class SkillsEvents {
         String enchStr = player.getMainHandItem().getEnchantments().toString();
         boolean silk = enchStr.contains("silk_touch");
 
-        if ("randomoredrop".equals(ns) && path.contains("ore")) {
+        if (("randomoredrop".equals(ns) || "techreborn".equals(ns)) && path.contains("ore")) {
             if (!silk) {
-                double xp = path.contains("tungsten") ? 40.0 : (path.contains("titanium") ? 30.0 : (path.contains("silver") ? 16.0 : 10.0));
+                double xp = path.contains("iridium") ? 50.0
+                        : (path.contains("sheldonite") ? 42.0
+                        : (path.contains("tungsten") ? 40.0
+                        : (path.contains("titanium") || path.contains("bauxite") ? 30.0
+                        : (path.contains("ruby") || path.contains("sapphire") || path.contains("peridot") ? 20.0
+                        : (path.contains("silver") || path.contains("galena") ? 16.0 : 10.0)))));
                 SkillsManager.grantXp(player, SkillType.MINING, xp);
                 tryLuckBonusDrop(level, player, pos, state);
             }
