@@ -112,13 +112,20 @@ public final class SkillsEvents {
                         SkillsManager.grantXp(sp, SkillType.ALCHEMY, 6.0);
                     } else if (sp.isShiftKeyDown()) {
                         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-                        if (path.endsWith("_pickaxe") || path.endsWith("_drill")) {
+                        if (path.endsWith("_pickaxe") || path.endsWith("_drill")
+                                || path.endsWith("_sledge_hammer") || path.endsWith("_vein_hammer")
+                                || path.equals("war_pick")) {
                             SkillsManager.activateAbility(sp, "speed_mine");
-                        } else if (path.endsWith("_axe") || path.endsWith("_chainsaw")) {
+                        } else if (path.endsWith("_axe") || path.endsWith("_chainsaw")
+                                || path.endsWith("_broad_axe") || path.equals("minotaur_axe")
+                                || path.endsWith("_kama")) {
                             SkillsManager.activateAbility(sp, "treecapitator");
-                        } else if (path.endsWith("_sword") || path.equals("nanosaber")) {
+                        } else if (path.endsWith("_sword") || path.equals("nanosaber")
+                                || path.endsWith("_cleaver") || path.endsWith("_dagger")
+                                || path.endsWith("_scythe") || path.equals("swasher")
+                                || path.equals("melting_pan")) {
                             SkillsManager.activateAbility(sp, "lightning_blade");
-                        } else if (stack.is(Items.SHIELD)) {
+                        } else if (stack.is(Items.SHIELD) || path.equals("battlesign")) {
                             SkillsManager.activateAbility(sp, "absorption");
                         }
                     }
@@ -213,14 +220,15 @@ public final class SkillsEvents {
         String enchStr = player.getMainHandItem().getEnchantments().toString();
         boolean silk = enchStr.contains("silk_touch");
 
-        if (("randomoredrop".equals(ns) || "techreborn".equals(ns)) && path.contains("ore")) {
+        if (("randomoredrop".equals(ns) || "techreborn".equals(ns) || "tconstruct_core".equals(ns)) && path.contains("ore")) {
             if (!silk) {
                 double xp = path.contains("iridium") ? 50.0
                         : (path.contains("sheldonite") ? 42.0
                         : (path.contains("tungsten") ? 40.0
+                        : (path.contains("cobalt") ? 35.0
                         : (path.contains("titanium") || path.contains("bauxite") ? 30.0
                         : (path.contains("ruby") || path.contains("sapphire") || path.contains("peridot") ? 20.0
-                        : (path.contains("silver") || path.contains("galena") ? 16.0 : 10.0)))));
+                        : (path.contains("silver") || path.contains("galena") ? 16.0 : 10.0))))));
                 SkillsManager.grantXp(player, SkillType.MINING, xp);
                 tryLuckBonusDrop(level, player, pos, state);
             }
