@@ -81,9 +81,14 @@ public final class SkillBossBarManager {
 
     public static void showLevelUpBanner(ServerPlayer player, SkillType type, int newLevel) {
         if (player == null || type == null) return;
-        MutableComponent title = Component.literal("§a§l▲ 技能升級！")
+        String prefix = LangHelper.pick(player, "§a§l▲ 技能升級！", "§a§l▲ 技能升级！", "§a§l▲ Skill Level Up! ");
+        String suffix = LangHelper.pick(player,
+                " §e升至 §f§lLv." + newLevel + " §7(詳情已發送至聊天室)",
+                " §e升至 §f§lLv." + newLevel + " §7(详情已发送至聊天室)",
+                " §e-> §f§lLv." + newLevel + " §7(Check chat for details)");
+        MutableComponent title = Component.literal(prefix)
                 .append(Component.translatable(type.langKey()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-                .append(Component.literal(" §e升至 §f§lLv." + newLevel + " §7(詳情已發送至聊天室)"));
+                .append(Component.literal(suffix));
 
         UUID uuid = player.getUUID();
         PLAYER_BARS.compute(uuid, (k, existing) -> {
