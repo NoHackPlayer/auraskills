@@ -118,6 +118,13 @@ public final class GamblingSkillTracker {
             } else if (netDiff < 0L) {
                 long lostCents = -netDiff;
                 tryPreventLoss(player, lostCents);
+                double wagerCoins = win.totalSpentCents / 100.0;
+                if (wagerCoins >= 1.0) {
+                    double playXp = Math.min(25.0, wagerCoins * 0.15);
+                    if (playXp >= 0.5) {
+                        SkillsManager.grantXp(player, SkillType.GAMBLING, playXp);
+                    }
+                }
             }
             return true;
         });
@@ -138,9 +145,11 @@ public final class GamblingSkillTracker {
                     if (ModEconomyBridge.addCents(player.getUUID(), bonusCents)) {
                         String bonusStr = ModEconomyBridge.formatCents(bonusCents);
                         String pctStr = String.format(Locale.ROOT, "%.2f%%", divRate * 100.0);
-                        player.sendSystemMessage(Component.literal(
-                                "§6[賭神分紅] §f高階賭博被動（§e+" + pctStr + "§f）額外獲得 §a+$" + bonusStr + " 金幣§f！"
-                        ), true);
+                        player.sendSystemMessage(Component.literal(LangHelper.pick(player,
+                                "§6[賭神分紅] §f高階賭博被動（§e+" + pctStr + "§f）額外獲得 §a+$" + bonusStr + " 金幣§f！",
+                                "§6[赌神分红] §f高阶赌博被动（§e+" + pctStr + "§f）额外获得 §a+$" + bonusStr + " 金币§f！",
+                                "§6[Gambler Dividend] §fPassive (§e+" + pctStr + "§f) bonus: §a+$" + bonusStr + " coins§f!"
+                        )), true);
                     }
                 } finally {
                     popSuppress();
@@ -148,11 +157,9 @@ public final class GamblingSkillTracker {
             }
         }
 
-        // 2. 節制型經驗公式：每淨贏 20 金幣 = 1 XP，單次上限 180 XP，防止升級太快
-        double rawXp = Math.min(180.0, netWonCoins * 0.05);
-        if (rawXp >= 0.5) {
-            SkillsManager.grantXp(player, SkillType.GAMBLING, rawXp);
-        }
+        // 2. 平衡經驗公式：每淨贏 2 金幣 = 1 XP（單次上限 200 XP），贏滿 1 金幣即保底 1 XP
+        double rawXp = Math.min(200.0, Math.max(1.0, netWonCoins * 0.5));
+        SkillsManager.grantXp(player, SkillType.GAMBLING, rawXp);
     }
 
     private static void tryPreventLoss(ServerPlayer player, long lostCents) {
@@ -167,10 +174,11 @@ public final class GamblingSkillTracker {
                 if (ok) {
                     String amtStr = ModEconomyBridge.formatCents(lostCents);
                     String pctStr = String.format(Locale.ROOT, "%.1f%%", chance * 100.0);
-                    player.sendSystemMessage(Component.literal(
-                            "§a§l[賭博技能觸發] §f幸運女神眷顧！本次輸掉的 §e$" + amtStr
-                                    + " 金幣 §f已全額退回帳戶，沒有真的輸錢！§7(當前免損機率 §b" + pctStr + "§7)"
-                    ));
+                    player.sendSystemMessage(Component.literal(LangHelper.pick(player,
+                            "§a§l[賭博技能觸發] §f幸運女神眷顧！本次輸掉的 §e$" + amtStr + " 金幣 §f已全額退回帳戶，沒有真的輸錢！§7(當前免損機率 §b" + pctStr + "§7)",
+                            "§a§l[赌博技能触发] §f幸运女神眷顾！本次输掉的 §e$" + amtStr + " 金币 §f已全额退回账户，没有真的输钱！§7(当前免损概率 §b" + pctStr + "§7)",
+                            "§a§l[Gambling Skill] §fLucky break! Lost §e$" + amtStr + " coins §fwas refunded in full! §7(Chance: §b" + pctStr + "§7)"
+                    )));
                     player.level().playSound(null, player.blockPosition(),
                             SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
